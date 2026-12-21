@@ -8,15 +8,15 @@ Modelo feito a partir das plantas e do Book do empreendimento. Cores e acabament
 
 ## Publicar no GitHub Pages
 
-1. Crie um repositório público no GitHub, por exemplo `bosque-3d`.
+1. Crie um repositório público no GitHub, por exemplo `placebosque`.
 2. Envie esta pasta para ele:
 
    ```bash
-   git remote add origin https://github.com/SEU_USUARIO/bosque-3d.git
+   git remote add origin https://github.com/opedrosobrinhos/placebosque.git
    git push -u origin main
    ```
 
 3. No repositório, abra **Settings → Pages**. Em **Build and deployment**, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)`, e salve.
-4. Depois de um ou dois minutos, o site fica em `https://SEU_USUARIO.github.io/bosque-3d/`.
+4. Depois de um ou dois minutos, o site fica em `https://opedrosobrinhos.github.io/placebosque/`.
 
 Para atualizar, troque o `index.html` e envie de novo com `git push`.

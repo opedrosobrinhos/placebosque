@@ -128,6 +128,8 @@ details.tip{margin-top:10px}details.tip summary{font-size:14px;color:var(--mute)
 #askn{font-size:20px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:none;color:inherit;min-height:52px}
 #askf .go{min-height:50px;border:0;border-radius:10px;background:var(--hot);color:#fff;font-weight:700;font-size:16px}
 #askf .skip{min-height:44px;border:0;background:none;color:var(--mute);font-weight:600}
+#goal{position:absolute;top:122px;left:16px;max-width:min(420px,calc(100% - 32px));background:#f0592b;color:#fff;font-weight:700;padding:9px 14px;border-radius:12px;z-index:3;font-size:14px;line-height:1.3;pointer-events:none;box-shadow:0 4px 14px #0003}
+@media(max-width:680px){#goal{top:156px;left:10px;font-size:13px}}
 #fade{position:absolute;inset:0;background:#0d1512;opacity:0;pointer-events:none;transition:opacity .25s;z-index:6}#fade.on{opacity:1}
 @media(max-width:680px){#whud{top:64px;left:10px;font-size:13px}#elev{top:110px;right:10px;padding:8px}#elev div{grid-template-columns:repeat(2,40px)}#elev button{width:40px;height:40px}}
 #ud{font-size:14px;color:var(--mute);margin:-2px 0 4px}
@@ -146,7 +148,7 @@ details.tip{margin-top:10px}details.tip summary{font-size:14px;color:var(--mute)
 </style></head><body>
 <main id="stage">
  <canvas id="view" aria-label="Modelo 3D do apartamento" tabindex="0"></canvas>
- <div id="labels"></div><button id="pov" hidden aria-pressed="false">Ver o boneco</button><div id="clabels" hidden></div><div id="whud" hidden></div><div id="elev" hidden></div><div id="fade"></div><div id="tape" hidden></div><div id="dims"></div>
+ <div id="labels"></div><div id="goal" hidden role="status"></div><button id="pov" hidden aria-pressed="false">Ver o boneco</button><div id="clabels" hidden></div><div id="whud" hidden></div><div id="elev" hidden></div><div id="fade"></div><div id="tape" hidden></div><div id="dims"></div>
  <div id="load">Montando o apartamento…</div>
  <div id="modes" role="group" aria-label="Modo de visualização"><button id="m-back" title="Voltar ao condomínio">‹ Condomínio</button>
   <button id="m-orbit" aria-pressed="true">Maquete</button><button id="m-top" aria-pressed="false">Planta</button><button id="m-walk" aria-pressed="false">Caminhar</button>
@@ -969,13 +971,13 @@ function mergeG(src){src.updateMatrixWorld(true);const by=new Map();
  return out}
 function tpl(ty){if(!TPL[ty]){const it=[...AMO[ty],...['coz','lav','ban'].flatMap(k=>PRE[ty][k])].map(([k,x,y,r,w,d])=>({k,x,y,r,w,d}));TPL[ty]=mergeG(unitG(it,ty))}return TPL[ty]}
 const DOOR={A:[3.25,4.05],B:[7.12,7.92]};let wdoors=[],dAnim=0;
-function plate(n){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#2b2f2d';x.fillRect(0,0,256,128);x.strokeStyle='#c9a25a';x.lineWidth=8;x.strokeRect(6,6,244,116);x.fillStyle='#f3e3bd';x.font='700 76px Figtree,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(n,128,70);
+function plate(n,hot){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle=hot?'#f0592b':'#2b2f2d';x.fillRect(0,0,256,128);x.strokeStyle=hot?'#fff':'#c9a25a';x.lineWidth=8;x.strokeRect(6,6,244,116);x.fillStyle=hot?'#fff':'#f3e3bd';x.font='700 76px Figtree,Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(n,128,70);
  const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(.24,.12),new T.MeshBasicMaterial({map:t}));m.userData.tex=1;return m}
 const leafG=new T.BoxGeometry(1,2.08,.04);
 function doorsOn(g,t,f,u,fin,ty,sx,sy){const [a,b]=DOOR[ty],w=b-a-.02,pv=new T.Group();pv.position.set(a+.01,0,7);g.add(pv);
  const lf=new T.Mesh(leafG,M.door);lf.scale.x=w;lf.position.set(w/2,1.04,0);lf.userData.keep=1;lf.castShadow=false;pv.add(lf);
  const h=new T.Mesh(new T.BoxGeometry(.12,.02,.03),M.steel);h.position.set(w-.1,1.02,.04);pv.add(h);
- const pl=plate(String(apt(t,f,u).n));pl.position.set(w/2,1.6,.022*(1));pl.scale.set(sx,1,sy);pl.rotation.y=sy>0?0:Math.PI;
+ const pl=plate(String(apt(t,f,u).n),meu&&meu.t===t&&meu.f===f&&meu.u===u);pl.position.set(w/2,1.6,.022*(1));pl.scale.set(sx,1,sy);pl.rotation.y=sy>0?0:Math.PI;
  // a placa fica do lado do corredor (z+ da unidade); a escala desfaz o espelhamento do texto
  pl.position.z=.022;pv.add(pl);wdoors.push({pv,w})}
 function doorTick(){const p=cam.position;let go=false;
@@ -1028,7 +1030,7 @@ function chit(x,z){const r=.22;
  if(cf>0){lp.set(x,0,z).applyMatrix4(TW[ct].inv);return inR(BLK,lp.x,lp.z,r)||!FS.some(([a,b,c,d])=>lp.x>a&&lp.x<c&&lp.z>b&&lp.z<d)}
  if(x<LB[0]||z<LB[1]||x>LB[2]||z>LB[3]||inR(CB,x,z,.3))return true;
  return towerAt(x,z)>=0&&inR(BLK0,lp.x,lp.z,r)}
-function wpos(){const p=cam.position,t=cf>0?ct:towerAt(p.x,p.z);let inn=false,u=-1;
+function wpos(){goalUp();const p=cam.position,t=cf>0?ct:towerAt(p.x,p.z);let inn=false,u=-1;
  if(t>=0){lp.set(p.x,0,p.z).applyMatrix4(TW[t].inv);FS.forEach(([a,b,c,d],i)=>{if(lp.x>a&&lp.x<c&&lp.z>b&&lp.z<d){inn=true;if(FSu[i]<8)u=FSu[i]}})}
  p.y=(cf>0?PL+cf*FH:inn?PL:0)+1.6;
  lamp.intensity=cw&&inn?.9:0;lamp.position.set(p.x,p.y+.6,p.z);
@@ -1131,15 +1133,15 @@ function aptCtx(){if(view!=='apto'||!from||!cReady)return;amUp();$('whud').hidde
 let fbusy=0;
 function fadeDo(fn){if(fbusy)return;fbusy=1;const fd=$('fade');fd.classList.add('on');setTimeout(()=>{try{fn()}finally{fd.classList.remove("on");fbusy=0}},240)}
 function enterUnit(t,f,u){fadeDo(()=>{const i=apt(t,f,u),p=cam.position.clone(),d=V3(-Math.sin(yaw),0,-Math.cos(yaw));
- from={t,f,u,...i};cu={t,f,u};disposeG(chl);chl=null;final=i.fin;try{localStorage.final=final}catch{}build();
+ from={t,f,u,...i};cu={t,f,u};if(meu&&meu.t===t&&meu.f===f&&meu.u===u)setTimeout(()=>goalUp('Você chegou ao seu apartamento! Agora é só montar do seu jeito.'),300);else $('goal').hidden=true;disposeG(chl);chl=null;final=i.fin;try{localStorage.final=final}catch{}build();
  mode='walk';setView('apto');if(mode!=='walk')setMode('walk');amUp();
  const q=p.applyMatrix4(AMi),dd=d.transformDirection(AMi);cam.position.set(q.x,1.58,q.z);yaw=Math.atan2(-dd.x,-dd.z);pitch=-.05;glide=null;move(0,0);fromUp();dirty=true})}
 function exitUnit(){fadeDo(()=>{const f=from,[a,b]=DOOR[FINALS[f.fin][0]],pw=toWorld((a+b)/2,7.7,0).applyMatrix4(AM),d=V3(-Math.sin(yaw),0,-Math.cos(yaw)).transformDirection(AM);
- cw=true;setView('cond');cmode('walk',true);ct=f.t;cf=f.f;cam.position.set(pw.x,0,pw.z);yaw=Math.atan2(-d.x,-d.z);pitch=-.05;tw=null;glide=null;wpos();dirty=true})}
+ cw=true;setView('cond');cmode('walk',true);beaconUp();ct=f.t;cf=f.f;cam.position.set(pw.x,0,pw.z);yaw=Math.atan2(-d.x,-d.z);pitch=-.05;tw=null;glide=null;wpos();dirty=true})}
 function backCond(){if(view!=='apto')return;const f=from;setView('cond');if(f&&!cw){selUnit(f.t,f.f,f.u);flyUnit(f)}}
 
 // ---------- Primeira ou terceira pessoa: boneco de blocos ----------
-const AVS=.6;let tp=false;try{tp=localStorage.pov==='3'}catch{}
+const AVS=.6;let tp=true;try{tp=localStorage.pov!=='1'}catch{}
 const AV=(()=>{const g=new T.Group(),k=1.75/32,L=c=>new T.MeshLambertMaterial({color:c}),
  B=(p,w,h,d,m,x,y,z)=>{const o=new T.Mesh(new T.BoxGeometry(w*k,h*k,d*k),m);o.position.set(x*k,y*k,z*k);p.add(o);return o},
  P=(x,y)=>{const o=new T.Group();o.position.set(x*k,y*k,0);g.add(o);return o};
@@ -1180,12 +1182,28 @@ let meu=null;try{const v=JSON.parse(localStorage.meu||'null');if(v&&v.n)meu=v}ca
 function askShow(){const a=$('ask');a.hidden=false;$('askerr').textContent='';$('askb').innerHTML=[0,1,2].map(i=>`<button type="button" data-ab="${i}" aria-pressed="${(meu?meu.t:0)===i}">Bloco ${i+1}</button>`).join('');$('askn').value=meu?meu.n:'';setTimeout(()=>$('askn').focus(),60)}
 $('askb').onclick=e=>{const b=e.target.closest('[data-ab]');if(!b)return;for(const x of $('askb').children)x.setAttribute('aria-pressed',x===b)};
 $('askf').onsubmit=e=>{e.preventDefault();const r=parseApt($('askn').value);if(!r){$('askerr').textContent='Digite só o número, por exemplo 406. No térreo vai de 1 a 8.';return}
- const t=+$('askb').querySelector('[aria-pressed=true]').dataset.ab;meu={t,f:r.f,u:r.u,n:apt(t,r.f,r.u).n};try{localStorage.meu=JSON.stringify(meu)}catch{}$('ask').hidden=true;mineUp();goMine()};
+ const t=+$('askb').querySelector('[aria-pressed=true]').dataset.ab;meu={t,f:r.f,u:r.u,n:apt(t,r.f,r.u).n};try{localStorage.meu=JSON.stringify(meu)}catch{}$('ask').hidden=true;mineUp();startGame(true)};
 $('askskip').onclick=()=>{if(!meu)try{localStorage.meu='0'}catch{}$('ask').hidden=true};
 function goMine(){if(!meu)return;if(view!=='cond')setView('cond');if(cw)cmode('air',true);cb=meu.t;setCut(meu.t,meu.f);selUnit(meu.t,meu.f,meu.u);flyUnit(cu)}
 function mineUp(){const el=$('mine');tagUp();if(!meu){el.innerHTML=`<button class="wide" id="mineset">Qual é o seu apartamento?</button>`;$('mineset').onclick=askShow;return}
  const i=apt(meu.t,meu.f,meu.u);el.innerHTML=`<span class="k">Seu apartamento</span><b>Bloco ${meu.t+1} · Apto ${meu.n}</b><span>${fname(meu.f)} · Tipo ${i.type==='A'?1:2} · vaga ${i.vaga}</span><span class="acts"><button class="hot" id="minego">Ver no prédio</button><button id="minewalk">Entrar caminhando</button><button id="mineset">Trocar</button></span>`;
  $('minego').onclick=goMine;$('minewalk').onclick=()=>walkTo({t:meu.t,f:meu.f,u:meu.u});$('mineset').onclick=askShow}
+
+// Início do jogo: mostra onde fica o apartamento e leva para a entrada do condomínio
+let beacon=null,goalT=0;
+function beaconUp(){if(beacon){beacon.parent&&beacon.parent.remove(beacon)}if(!meu||!cReady)return;
+ if(!beacon){beacon=new T.Group();const m=new T.MeshBasicMaterial({color:'#f0592b',transparent:true,opacity:.55,depthWrite:false});
+  const b=new T.Mesh(new T.CylinderGeometry(.7,.7,40,16,1,true),m);b.position.y=20;beacon.add(b);
+  const a=new T.Mesh(new T.ConeGeometry(.9,1.4,4),new T.MeshBasicMaterial({color:'#f0592b'}));a.rotation.x=Math.PI;a.position.y=4.2;beacon.add(a);beacon.traverse(o=>o.raycast=()=>{})}
+ const p=TW[meu.t].g.localToWorld(V3(CX0+.9,0,DD+1.2));beacon.position.set(p.x,0,p.z);cs.add(beacon)}
+function startGame(intro){if(!meu)return;if(intro){goMine();setTimeout(()=>fadeDo(toGate),2800)}else toGate()}
+function toGate(){if(!meu)return;if(view!=='cond')setView('cond');cb=meu.t;if(cut)setCut(null);selUnit(meu.t,meu.f,meu.u);cmode('walk');beaconUp();goalUp();dirty=true}
+function goalUp(msg){const g=$('goal');if(msg){g.textContent=msg;g.hidden=false;clearTimeout(goalT);goalT=setTimeout(()=>{g.hidden=true},5000);return}
+ if(!meu||!walking()){if(view!=='apto')g.hidden=true;return}
+ if(view==='apto'){return}
+ const p=cam.position,t=cf>0?ct:towerAt(p.x,p.z);let inn=false;if(t>=0){lp.set(p.x,0,p.z).applyMatrix4(TW[t].inv);inn=FS.some(([a,b,c,d])=>lp.x>a&&lp.x<c&&lp.z>b&&lp.z<d)}
+ if(beacon)beacon.visible=!(inn&&t===meu.t);
+ g.hidden=false;g.textContent=!inn||t<0?`Objetivo: chegue ao Bloco ${meu.t+1}. A porta fica embaixo da luz laranja.`:t!==meu.t?`Este é o Bloco ${t+1}. O seu é o Bloco ${meu.t+1}.`:cf!==meu.f?`Pegue o elevador até o ${fname(meu.f)}.`:`Procure a porta ${meu.n} no corredor.`}
 
 function start(d){
  try{if(FINALS[localStorage.final])final=localStorage.final}catch{}
@@ -1198,7 +1216,7 @@ function start(d){
  try{thumbs()}catch(e){console.warn(e)}
  if(d&&FINALS[d.final])final=d.final;
  window.claude?.hot?.snapshot?.(()=>({lay,final,v:2}));
- showH();uiCat();build();setMode('orbit');setView('cond');povUp();mineUp();try{if(localStorage.meu==null)askShow()}catch{}$('pov').onclick=()=>{tp=!tp;try{localStorage.pov=tp?'3':'1'}catch{}povUp();dirty=true};$('m-back').onclick=backCond;sizeObs.observe($('stage'));$('load').remove();requestAnimationFrame(tick)}
+ showH();uiCat();build();setMode('orbit');setView('cond');povUp();mineUp();try{if(localStorage.meu==null)askShow();else if(meu)startGame(false)}catch(e){console.warn(e)}$('pov').onclick=()=>{tp=!tp;try{localStorage.pov=tp?'3':'1'}catch{}povUp();dirty=true};$('m-back').onclick=backCond;sizeObs.observe($('stage'));$('load').remove();requestAnimationFrame(tick)}
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
 window.__app={wgo:(t,f,x,y,a=90)=>{ct=t;cf=f;const p=TW[t].g.localToWorld(V3(x,0,y));cam.position.set(p.x,0,p.z);yaw=a*Math.PI/180;wpos();dirty=true},cs,TW,ST,setView,setCut,selUnit,focusArea,cmode,parseApt,apt,state2:()=>({view,cw,cut,cu,cb}),cam,draw,R,lay:()=>lay,select,addItem,frontView,focusRoom,montar,TABS,state:()=>({sel,final,tw:!!tw,dimL,mode})};
 }
