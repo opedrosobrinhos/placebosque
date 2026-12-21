@@ -130,6 +130,7 @@ details.tip{margin-top:10px}details.tip summary{font-size:14px;color:var(--mute)
 #askf .skip{min-height:44px;border:0;background:none;color:var(--mute);font-weight:600}
 #goal{position:absolute;top:122px;left:16px;max-width:min(420px,calc(100% - 32px));background:#f0592b;color:#fff;font-weight:700;padding:9px 14px;border-radius:12px;z-index:3;font-size:14px;line-height:1.3;pointer-events:none;box-shadow:0 4px 14px #0003}
 @media(max-width:680px){#goal{top:156px;left:10px;font-size:13px}}
+.dlg{position:fixed;inset:0;background:#0b1410b3;z-index:20;display:grid;place-items:center;padding:16px}.dlg[hidden]{display:none}.dlg .box{background:var(--panel);color:var(--ink);border-radius:16px;padding:24px;width:min(460px,100%);display:grid;gap:10px}.dlg h2{margin:0;font-size:22px}.dlg p{margin:0}#expt{width:100%;box-sizing:border-box;font:12px/1.4 ui-monospace,monospace;border:1.5px solid var(--line);border-radius:8px;padding:8px;background:none;color:inherit;resize:vertical}.dlg .go{min-height:48px;border:0;border-radius:10px;background:var(--hot);color:#fff;font-weight:700}.dlg .skip{min-height:44px;border:0;background:none;color:var(--mute);font-weight:600}
 #fade{position:absolute;inset:0;background:#0d1512;opacity:0;pointer-events:none;transition:opacity .25s;z-index:6}#fade.on{opacity:1}
 @media(max-width:680px){#whud{top:64px;left:10px;font-size:13px}#elev{top:110px;right:10px;padding:8px}#elev div{grid-template-columns:repeat(2,40px)}#elev button{width:40px;height:40px}}
 #ud{font-size:14px;color:var(--mute);margin:-2px 0 4px}
@@ -145,10 +146,20 @@ details.tip{margin-top:10px}details.tip summary{font-size:14px;color:var(--mute)
  #pad{grid-template-columns:repeat(3,46px);right:10px;bottom:56px}#pad button{height:46px}
  #hint{bottom:8px;left:10px;right:10px;font-size:13px}
 }
+
+/* Celular caminhando: tela cheia de jogo, joystick no polegar esquerdo e olhar com o direito */
+#stage canvas{touch-action:none}
+body.game{grid-template-rows:100% 0!important}
+body.game aside,body.game #hint,body.game #pad,body.game #clabels{display:none!important}
+body.game #goal{max-width:62%}
+#joy{position:absolute;left:0;top:0;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:#ffffff1f;border:2px solid #ffffff80;z-index:5;pointer-events:none}
+#joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#fffffff0;box-shadow:0 3px 10px #0005}
+.ghost{position:absolute;bottom:28px;width:104px;height:104px;border-radius:50%;border:2px dashed #ffffffa0;z-index:2;pointer-events:none;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;text-align:center;line-height:1.2;padding:14px;text-shadow:0 1px 3px #000a;transition:opacity .4s}
+#joyg{left:24px}#lookg{right:24px}
 </style></head><body>
 <main id="stage">
  <canvas id="view" aria-label="Modelo 3D do apartamento" tabindex="0"></canvas>
- <div id="labels"></div><div id="goal" hidden role="status"></div><button id="pov" hidden aria-pressed="false">Ver o boneco</button><div id="clabels" hidden></div><div id="whud" hidden></div><div id="elev" hidden></div><div id="fade"></div><div id="tape" hidden></div><div id="dims"></div>
+ <div id="labels"></div><div id="joy" hidden><i></i></div><div id="joyg" class="ghost" hidden>Arraste aqui para andar</div><div id="lookg" class="ghost" hidden>Arraste aqui para olhar</div><div id="goal" hidden role="status"></div><button id="pov" hidden aria-pressed="false">Ver o boneco</button><div id="clabels" hidden></div><div id="whud" hidden></div><div id="elev" hidden></div><div id="fade"></div><div id="tape" hidden></div><div id="dims"></div>
  <div id="load">Montando o apartamento…</div>
  <div id="modes" role="group" aria-label="Modo de visualização"><button id="m-back" title="Voltar ao condomínio">‹ Condomínio</button>
   <button id="m-orbit" aria-pressed="true">Maquete</button><button id="m-top" aria-pressed="false">Planta</button><button id="m-walk" aria-pressed="false">Caminhar</button>
@@ -179,7 +190,7 @@ details.tip{margin-top:10px}details.tip summary{font-size:14px;color:var(--mute)
  <div id="pc" hidden>
   <p class="eyebrow">Condomínio Place + Bosque</p>
   <div id="mine"></div>
-  <section class="blk"><h2>Encontrar um apartamento</h2>
+  <section class="blk"><h2>Encontrar seu apartamento</h2>
   <form id="find"><div id="fb" class="seg sm" role="group" aria-label="Bloco"></div>
   <div class="fr"><input id="fa" inputmode="numeric" autocomplete="off" placeholder="Número, por exemplo 406" aria-label="Número do apartamento"><button type="submit">Ir</button></div>
   <p id="ferr" class="err" role="alert"></p></form></section>
@@ -201,7 +212,7 @@ details.tip{margin-top:10px}details.tip summary{font-size:14px;color:var(--mute)
   <section class="blk"><h2>Móveis</h2>
    <div id="tabs" role="tablist" aria-label="Cômodo"></div>
    <div id="cat" role="tabpanel"></div>
-   <div class="acts"><button id="undo" disabled>Desfazer</button><button id="reset">Layout inicial</button><button id="clear">Tirar todos</button><button id="fromcopy" hidden title="Copia os móveis que você montou antes, quando os móveis eram salvos por tipo de planta">Usar layout antigo</button></div>
+   <div class="acts"><button id="undo" disabled>Desfazer</button><button id="reset">Layout inicial</button><button id="clear">Tirar todos</button><button id="exp" title="Mostra os móveis deste apartamento como texto, para guardar ou enviar">Copiar layout</button><button id="fromcopy" hidden title="Copia os móveis que você montou antes, quando os móveis eram salvos por tipo de planta">Usar layout antigo</button></div>
    <details class="tip"><summary>Como editar</summary><ol class="steps"><li>Escolha o cômodo. A câmera vai até ele.</li><li>Toque em uma peça. Se outra peça estiver selecionada, a nova entra ao lado dela, ou em cima, no caso de armário de parede.</li><li>Arraste para mover. A peça gruda nas paredes e nas outras peças, e as distâncias aparecem em laranja.</li></ol></details></section>
   <details class="sec"><summary>Cômodos</summary><ul id="rooms"></ul></details>
   <details class="sec"><summary>Visualização</summary><div id="cut"><div class="row"><span>Altura das paredes</span><span id="h"></span></div>
@@ -212,6 +223,7 @@ details.tip{margin-top:10px}details.tip summary{font-size:14px;color:var(--mute)
   <details class="sec"><summary>Sobre este modelo</summary><p class="m">Paredes, portas, janelas, alturas, vaso sanitário e box seguem as pranchas de acessibilidade 03 a 05. Cores e acabamentos são ilustrativos. <span id="note"></span> Os móveis de cada apartamento ficam salvos neste navegador.</p></details>
  </div>
 </aside>
+<div id="expd" hidden class="dlg" role="dialog" aria-modal="true" aria-labelledby="expth"><div class="box"><h2 id="expth">Layout deste apartamento</h2><p class="m">Copie o texto abaixo para guardar ou enviar os móveis deste apartamento.</p><textarea id="expt" readonly rows="7"></textarea><p id="expmsg" class="m" role="status"></p><button id="expcopy" class="go">Copiar</button><button id="expclose" class="skip">Fechar</button></div></div>
 <div id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askt"><form id="askf">
  <h2 id="askt">Qual é o seu apartamento?</h2>
  <p class="m">Serve para levar você direto até ele e aparece em cima do seu boneco.</p>
@@ -499,7 +511,7 @@ const lay={A:[],B:[]},hist=[],groups=new Map();let sel=null,nid=1;
 const newId=()=>'m'+Date.now().toString(36)+(nid++);
 const mk=([k,x,y,r,w,d])=>({id:newId(),k,x,y,r,w,d}),defaults=t=>START[t].map(mk);
 const okLay=a=>Array.isArray(a)&&a.every(i=>i&&CAT[i.k]&&[i.x,i.y,i.r,i.w,i.d].every(Number.isFinite))?a.map(i=>({id:String(i.id||newId()),k:i.k,x:i.x,y:i.y,r:i.r,w:i.w,d:i.d})):null;
-const T0=()=>FINALS[final][0], LK=()=>from&&from.fin===final?ukey(from.t,from.f,from.u):T0(), items=()=>lay[LK()]||(lay[LK()]=from&&from.fin===final?amoItems(T0()):defaults(T0()));
+const T0=()=>FINALS[final][0], LK=()=>from&&from.fin===final?ukey(from.t,from.f,from.u):T0(), items=()=>lay[LK()]||(lay[LK()]=from&&from.fin===final?(SEED[LK()]?SEED[LK()]():amoItems(T0())):defaults(T0()));
 function save(){try{localStorage.setItem('bosque-moveis-2',JSON.stringify(lay))}catch{}}
 function remember(){hist.push({t:LK(),v:JSON.stringify(items())});if(hist.length>60)hist.shift();$('undo').disabled=false}
 function undo(){const h=hist.pop();$('undo').disabled=!hist.length;if(!h)return;lay[h.t]=JSON.parse(h.v);save();if(h.t===LK()){if(sel&&!items().some(i=>i.id===sel))sel=null;buildFurn();select(sel)}}
@@ -617,7 +629,7 @@ let tab='coz',drawing=false,dw0=null,dprev=null;
 function uiCat(){const t=T0();
  $('tabs').innerHTML=TABS.map(b=>`<button role="tab" data-tab="${b.k}" aria-selected="${b.k===tab}">${b.n}</button>`).join('');
  const b=TABS.find(x=>x.k===tab);
- $('cat').innerHTML=(b.draw?`<button class="pre" id="drawW" aria-pressed="${drawing}">${drawing?'Parar de desenhar':'Desenhar parede no piso'}</button><p class="m" style="margin:6px 0 0">Clique no começo e no fim da parede. Segure Alt para deixar inclinada.</p>`:'')+(PRE[t][b.k]?`<button class="pre" data-pre="${b.k}" title="${b.why}">${b.pre}</button>`:'')+
+ $('cat').innerHTML=(b.draw?`<button class="pre" id="drawW" aria-pressed="${drawing}">${drawing?'Parar de desenhar':'Desenhar parede no piso'}</button><p class="m" style="margin:6px 0 0">Clique no começo e no fim da parede. Segure Alt para deixar inclinada.</p>`:'')+
   b.sec.map(([h,ks])=>`<h3>${h}</h3><div class="grid">${ks.map(k=>{const c=CAT[k];return`<button class="card" data-k="${k}" title="${c.t||c.n}">${TH[k]?`<img src="${TH[k]}" alt="">`:'<i></i>'}<span>${c.n}</span><small>${cm(c.w)} × ${cm(c.d)} cm</small></button>`}).join('')}</div>`).join('')}
 function uiTypes(){const t=T0();
  $('types').innerHTML=[['A','Tipo 1 · meio do andar','47,57 m² · finais 01, 04, 05 e 08'],['B','Tipo 2 · pontas do andar','47,89 m² · finais 02, 03, 06 e 07']].map(([k,n,s])=>`<button data-t="${k}" aria-pressed="${k===t}"><b>${n}</b><span>${s}</span></button>`).join('');
@@ -730,7 +742,7 @@ $('cat').onclick=e=>{if(e.target.closest('#drawW')){drawMode(!drawing);return}co
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(drawing)drawMode(false);tab=b.dataset.tab;uiCat();$('tabs').querySelector(`[data-tab="${tab}"]`).focus();focusRoom(TABS.find(x=>x.k===tab).room[T0()])};
 $('front').onclick=frontView;orb.addEventListener('start',()=>tw=null);
 $('undo').onclick=undo;
-$('reset').onclick=()=>{remember();lay[LK()]=LK()===T0()?defaults(T0()):amoItems(T0());save();select(null);buildFurn()};
+$('reset').onclick=()=>{remember();lay[LK()]=LK()===T0()?defaults(T0()):SEED[LK()]?SEED[LK()]():amoItems(T0());save();select(null);buildFurn()};
 $('clear').onclick=()=>{if(!items().length)return;remember();lay[LK()]=[];save();select(null);buildFurn()};
 addEventListener('keydown',e=>{
  if(e.target.tagName==='INPUT'||view==='cond')return;
@@ -989,7 +1001,7 @@ function setCut(t,f){cut=f==null||f<0?null:{t,f};disposeG(cdet);cdet=null;
  uiCond();clab();R.shadowMap.needsUpdate=true;dirty=true}
 function mkDet(t,f){const g=new T.Group();wdoors=wdoors.filter(d=>d.pv.parent&&d.pv.parent.parent&&d.pv.parent.parent.parent);UF.forEach((fin,u)=>{const ty=FINALS[fin][0];for(const r of PLANS[ty].rooms)for(const q of r.r)g.add(flat(tr(fin,...q),M[r.f],u));
   const [ox,sx,oy,sy]=UT[fin],ug=new T.Group();ug.position.set(ox,0,oy);ug.scale.set(sx,1,sy);g.add(ug);
-  if(isHome(t,f,u))return;const L=lay[ukey(t,f,u)];ug.add(L?unitG(L,ty):tpl(ty).clone());doorsOn(ug,t,f,u,fin,ty,sx,sy);ug.traverse(o=>{if(o.isMesh){o.raycast=()=>{};o.castShadow=false}})});
+  if(isHome(t,f,u))return;const L=seedOr(ukey(t,f,u));ug.add(L?unitG(L,ty):tpl(ty).clone());doorsOn(ug,t,f,u,fin,ty,sx,sy);ug.traverse(o=>{if(o.isMesh){o.raycast=()=>{};o.castShadow=false}})});
  g.add(flat([6.7,7.05,WT-6.7,8.35],M.tile,8),flat([CX0,8.5,CX1-1.5,12.45],M.tile,8));TW[t].fl[f].add(g);return g}
 function flat([x0,y0,x1,y1],m,u){const pl=new T.PlaneGeometry(x1-x0,y1-y0),uv=pl.attributes.uv,ps=pl.attributes.position;for(let i=0;i<4;i++)uv.setXY(i,ps.getX(i)+(x0+x1)/2,ps.getY(i)-(y0+y1)/2);
  const e=new T.Mesh(pl,m);e.rotation.x=-Math.PI/2;e.position.set((x0+x1)/2,.03,(y0+y1)/2);e.receiveShadow=true;e.userData={k:'d',u};return e}
@@ -1128,7 +1140,7 @@ function aptRender(){if(!from||!cReady){R.render(scene,cam);return}
  R.autoClear=false;R.clear();const nu=R.shadowMap.needsUpdate;R.render(cs,ccam);R.shadowMap.needsUpdate=nu;R.clearDepth();R.render(scene,cam);R.autoClear=true;
  scene.background=b0;ground.visible=gv;if(chl)chl.visible=hv}
 const isHome=(t,f,u)=>view==='apto'&&from&&from.t===t&&from.f===f&&from.u===u;
-function aptCtx(){if(view!=='apto'||!from||!cReady)return;amUp();$('whud').hidden=true;$('elev').hidden=true;wIn=false;wkey='';disposeG(wdet);wdet=null;lamp.intensity=0;
+function aptCtx(){if(view!=='apto'||!from||!cReady)return;amUp();$('whud').hidden=true;$('elev').hidden=true;wIn=false;if(!goalT)$('goal').hidden=true;wkey='';disposeG(wdet);wdet=null;lamp.intensity=0;
  if(mode==='walk')setCut(null);else setCut(from.t,from.f);dirty=true}
 let fbusy=0;
 function fadeDo(fn){if(fbusy)return;fbusy=1;const fd=$('fade');fd.classList.add('on');setTimeout(()=>{try{fn()}finally{fd.classList.remove("on");fbusy=0}},240)}
@@ -1157,7 +1169,7 @@ const AV=(()=>{const g=new T.Group(),k=1.75/32,L=c=>new T.MeshLambertMaterial({c
  return{g,ll,rl,la,ra,ph:0,sw:0,lx:0,lz:0,cp:null,cq:null}})();
 const rc3=new T.Raycaster();let povEye=null;
 const walking=()=>view==='cond'?cw:mode==='walk';
-function povPre(){AV.cp=null;AV.g.visible=false;const w=walking();$('pov').hidden=!w;if(!w||!tp)return null;
+function povPre(){AV.cp=null;AV.g.visible=false;const w=walking();gameUp(w);$('pov').hidden=!w;if(!w||!tp)return null;
  const sc=view==='cond'?cs:scene,p=cam.position.clone(),q=cam.quaternion.clone();if(AV.g.parent!==sc)sc.add(AV.g);AV.g.visible=true;
  const fy=p.y-(view==='cond'?1.6:1.58);AV.g.position.set(p.x,fy,p.z);AV.g.rotation.y=yaw;
  const m=Math.hypot(p.x-AV.lx,p.z-AV.lz);AV.lx=p.x;AV.lz=p.z;if(m<1)AV.ph+=m*5.5;AV.sw+=((m>.002&&m<1?1:0)-AV.sw)*.25;
@@ -1198,12 +1210,36 @@ function beaconUp(){if(beacon){beacon.parent&&beacon.parent.remove(beacon)}if(!m
  const p=TW[meu.t].g.localToWorld(V3(CX0+.9,0,DD+1.2));beacon.position.set(p.x,0,p.z);cs.add(beacon)}
 function startGame(intro){if(!meu)return;if(intro){goMine();setTimeout(()=>fadeDo(toGate),2800)}else toGate()}
 function toGate(){if(!meu)return;if(view!=='cond')setView('cond');cb=meu.t;if(cut)setCut(null);selUnit(meu.t,meu.f,meu.u);cmode('walk');beaconUp();goalUp();dirty=true}
-function goalUp(msg){const g=$('goal');if(msg){g.textContent=msg;g.hidden=false;clearTimeout(goalT);goalT=setTimeout(()=>{g.hidden=true},5000);return}
+function goalUp(msg){const g=$('goal');if(msg){g.textContent=msg;g.hidden=false;clearTimeout(goalT);goalT=setTimeout(()=>{g.hidden=true;goalT=0},5000);return}
  if(!meu||!walking()){if(view!=='apto')g.hidden=true;return}
  if(view==='apto'){return}
  const p=cam.position,t=cf>0?ct:towerAt(p.x,p.z);let inn=false;if(t>=0){lp.set(p.x,0,p.z).applyMatrix4(TW[t].inv);inn=FS.some(([a,b,c,d])=>lp.x>a&&lp.x<c&&lp.z>b&&lp.z<d)}
  if(beacon)beacon.visible=!(inn&&t===meu.t);
  g.hidden=false;g.textContent=!inn||t<0?`Objetivo: chegue ao Bloco ${meu.t+1}. A porta fica embaixo da luz laranja.`:t!==meu.t?`Este é o Bloco ${t+1}. O seu é o Bloco ${meu.t+1}.`:cf!==meu.f?`Pegue o elevador até o ${fname(meu.f)}.`:`Procure a porta ${meu.n} no corredor.`}
+
+// Layouts de partida de apartamentos específicos (Bloco 1 · 406: o layout montado pelo dono)
+const SEED={'0-4-0':()=>(lay.B||defaults('B')).map(i=>({...i,id:newId()}))};
+const seedOr=k=>lay[k]||(SEED[k]?(lay[k]=SEED[k]()):null);
+// Copiar o layout: mostra o texto para colar em outro lugar
+function expShow(){const d=$('expd'),k=LK();$('expt').value=JSON.stringify({apto:from?`${from.t}-${from.f}-${from.u}`:k,itens:items()});d.hidden=false;setTimeout(()=>{$('expt').focus();$('expt').select()},60)}
+$('expcopy').onclick=async()=>{const t=$('expt');t.select();let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch{try{ok=document.execCommand('copy')}catch{}}$('expmsg').textContent=ok?'Copiado.':'Selecione o texto e copie com Ctrl+C (ou Cmd+C).'};
+$('expclose').onclick=()=>{$('expd').hidden=true;$('expmsg').textContent=''};
+
+
+// ---------- Controles de jogo no celular ----------
+const isMob=()=>matchMedia('(max-width:680px), (pointer:coarse)').matches;
+let joy=null,joyOk=false;try{joyOk=localStorage.joyok==='1'}catch{}
+function gameUp(w){const on=!!w&&isMob(),b=document.body;if(on!==b.classList.contains('game')){b.classList.toggle('game',on);setTimeout(()=>{size();dirty=true},40)}
+ $('joyg').hidden=$('lookg').hidden=!on||joyOk;if(!on&&joy){joy=null;$('joy').hidden=true;keys.f=keys.b=keys.tl=keys.tr=0}}
+const JR=56;
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||joy||e.target!==cv||!walking())return;const r=cv.getBoundingClientRect();if(e.clientX-r.left>r.width*.5)return;
+ e.stopImmediatePropagation();e.preventDefault();joy={id:e.pointerId,x:e.clientX,y:e.clientY};const j=$('joy');j.hidden=false;j.style.left=(e.clientX-r.left)+'px';j.style.top=(e.clientY-r.top)+'px';j.firstChild.style.transform='';glide=null;
+ if(!joyOk){joyOk=true;try{localStorage.joyok='1'}catch{}$('joyg').hidden=$('lookg').hidden=true}},{capture:true});
+addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;e.stopImmediatePropagation();let dx=e.clientX-joy.x,dy=e.clientY-joy.y;const l=Math.hypot(dx,dy);if(l>JR){dx*=JR/l;dy*=JR/l}
+ $('joy').firstChild.style.transform=`translate(${dx}px,${dy}px)`;const ax=Math.abs(dx)<8?0:dx/JR,ay=Math.abs(dy)<8?0:dy/JR;
+ keys.f=Math.max(0,-ay);keys.b=Math.max(0,ay)*.7;keys.tr=Math.max(0,ax)*.9;keys.tl=Math.max(0,-ax)*.9;dirty=true},{capture:true});
+const joyEnd=e=>{if(!joy||e.pointerId!==joy.id)return;e.stopImmediatePropagation();joy=null;$('joy').hidden=true;keys.f=keys.b=keys.tl=keys.tr=0};
+addEventListener('pointerup',joyEnd,{capture:true});addEventListener('pointercancel',joyEnd,{capture:true});
 
 function start(d){
  try{if(FINALS[localStorage.final])final=localStorage.final}catch{}
@@ -1216,7 +1252,7 @@ function start(d){
  try{thumbs()}catch(e){console.warn(e)}
  if(d&&FINALS[d.final])final=d.final;
  window.claude?.hot?.snapshot?.(()=>({lay,final,v:2}));
- showH();uiCat();build();setMode('orbit');setView('cond');povUp();mineUp();try{if(localStorage.meu==null)askShow();else if(meu)startGame(false)}catch(e){console.warn(e)}$('pov').onclick=()=>{tp=!tp;try{localStorage.pov=tp?'3':'1'}catch{}povUp();dirty=true};$('m-back').onclick=backCond;sizeObs.observe($('stage'));$('load').remove();requestAnimationFrame(tick)}
+ showH();uiCat();build();setMode('orbit');setView('cond');povUp();mineUp();try{if(localStorage.meu==null)askShow();else if(meu)startGame(false)}catch(e){console.warn(e)}$('pov').onclick=()=>{tp=!tp;try{localStorage.pov=tp?'3':'1'}catch{}povUp();dirty=true};$('m-back').onclick=backCond;$('exp').onclick=expShow;sizeObs.observe($('stage'));$('load').remove();requestAnimationFrame(tick)}
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
 window.__app={wgo:(t,f,x,y,a=90)=>{ct=t;cf=f;const p=TW[t].g.localToWorld(V3(x,0,y));cam.position.set(p.x,0,p.z);yaw=a*Math.PI/180;wpos();dirty=true},cs,TW,ST,setView,setCut,selUnit,focusArea,cmode,parseApt,apt,state2:()=>({view,cw,cut,cu,cb}),cam,draw,R,lay:()=>lay,select,addItem,frontView,focusRoom,montar,TABS,state:()=>({sel,final,tw:!!tw,dimL,mode})};
 }
