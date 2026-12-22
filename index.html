@@ -155,11 +155,21 @@ body.game #goal{max-width:62%}
 #joy{position:absolute;left:0;top:0;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:#ffffff1f;border:2px solid #ffffff80;z-index:5;pointer-events:none}
 #joy i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#fffffff0;box-shadow:0 3px 10px #0005}
 .ghost{position:absolute;bottom:28px;width:104px;height:104px;border-radius:50%;border:2px dashed #ffffffa0;z-index:2;pointer-events:none;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;text-align:center;line-height:1.2;padding:14px;text-shadow:0 1px 3px #000a;transition:opacity .4s}
-#joyg{left:24px}#lookg{right:24px}
+#joyg{right:28px;bottom:40px;width:120px;height:120px}
+#goal{display:none!important}
+#elev button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+#elev button.gps{background:var(--hot);border-color:var(--hot);color:#fff;animation:gpsp 1.2s ease-in-out infinite}
+@keyframes gpsp{50%{box-shadow:0 0 0 7px #f0592b55}}
+@media (prefers-reduced-motion:reduce){#elev button.gps{animation:none}}
+body.game #whud{top:62px!important;left:10px;font-size:12px;padding:6px 12px}
+body.game #elev{top:auto;bottom:12px;left:10px;right:10px;padding:8px;border-radius:14px}
+body.game #elev b{display:none}
+body.game #elev div{direction:rtl;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px}
+body.game #elev button{width:auto;height:42px;border-radius:10px;font-size:15px}
 </style></head><body>
 <main id="stage">
  <canvas id="view" aria-label="Modelo 3D do apartamento" tabindex="0"></canvas>
- <div id="labels"></div><div id="joy" hidden><i></i></div><div id="joyg" class="ghost" hidden>Arraste aqui para andar</div><div id="lookg" class="ghost" hidden>Arraste aqui para olhar</div><div id="goal" hidden role="status"></div><button id="pov" hidden aria-pressed="false">Ver o boneco</button><div id="clabels" hidden></div><div id="whud" hidden></div><div id="elev" hidden></div><div id="fade"></div><div id="tape" hidden></div><div id="dims"></div>
+ <div id="labels"></div><div id="joy" hidden><i></i></div><div id="joyg" class="ghost" hidden>Arraste em qualquer lugar para andar</div><div id="goal" hidden role="status"></div><button id="pov" hidden aria-pressed="false">Ver o boneco</button><div id="clabels" hidden></div><div id="whud" hidden></div><div id="elev" hidden></div><div id="fade"></div><div id="tape" hidden></div><div id="dims"></div>
  <div id="load">Montando o apartamento…</div>
  <div id="modes" role="group" aria-label="Modo de visualização"><button id="m-back" title="Voltar ao condomínio">‹ Condomínio</button>
   <button id="m-orbit" aria-pressed="true">Maquete</button><button id="m-top" aria-pressed="false">Planta</button><button id="m-walk" aria-pressed="false">Caminhar</button>
@@ -1051,7 +1061,7 @@ function wpos(){goalUp();const p=cam.position,t=cf>0?ct:towerAt(p.x,p.z);let inn
  if(cw&&u>=0&&view==='cond')enterUnit(t,cf,u);
  const lob=inn&&lp.x>CX0+.1&&lp.x<CX1-1.45&&lp.z>8.45&&lp.z<12.5,h=$('whud');wIn=cw&&inn;h.hidden=!wIn;$('elev').hidden=!(wIn&&lob);if(!wIn)return;wt=t;
  h.textContent=`Bloco ${t+1} · ${fname(cf)}`+(u>=0?` · Apto ${apt(t,cf,u).n}`:lob?' · hall dos elevadores':' · corredor');
- if(lob&&$('elev').dataset.k!==t+'_'+cf){$('elev').dataset.k=t+'_'+cf;$('elev').innerHTML='<b>Elevador</b><div>'+Array.from({length:NF},(_,i)=>NF-1-i).map(i=>`<button data-ef="${i}" aria-pressed="${i===cf}" aria-label="${fname(i)}">${i?i:'T'}</button>`).join('')+'</div>'}}
+ if(lob&&$('elev').dataset.k!==t+'_'+cf){$('elev').dataset.k=t+'_'+cf;$('elev').innerHTML='<b>Elevador</b><div>'+Array.from({length:NF},(_,i)=>NF-1-i).map(i=>`<button data-ef="${i}" aria-pressed="${i===cf}"${meu&&meu.t===t&&meu.f===i&&i!==cf?' class="gps"':''} aria-label="${fname(i)}${meu&&meu.t===t&&meu.f===i?' (seu andar)':''}">${i?i:'T'}</button>`).join('')+'</div>'}}
 function walkTo(c){if(!cw)cmode('walk');const fin=UF[c.u],x=FINALS[fin][0]==='A'?3.65:7.52,[ax,ay]=tr(fin,x,7,x,7),[sx,sy]=tr(fin,x,7.85,x,7.85),g=TW[c.t].g,d=g.localToWorld(V3(ax,0,ay)),st=g.localToWorld(V3(sx,0,sy));
  cf=c.f;ct=c.t;cam.position.set(st.x,0,st.z);yaw=Math.atan2(-(d.x-st.x),-(d.z-st.z));pitch=-.05;glide=null;wpos();dirty=true}
 function furnish(c){const fin=UF[c.u],ty=FINALS[fin][0],[ox,sx,oy,sy]=UT[fin],g=new T.Group();g.position.set(ox,0,oy);g.scale.set(sx,1,sy);
@@ -1145,7 +1155,7 @@ function aptCtx(){if(view!=='apto'||!from||!cReady)return;amUp();$('whud').hidde
 let fbusy=0;
 function fadeDo(fn){if(fbusy)return;fbusy=1;const fd=$('fade');fd.classList.add('on');setTimeout(()=>{try{fn()}finally{fd.classList.remove("on");fbusy=0}},240)}
 function enterUnit(t,f,u){fadeDo(()=>{const i=apt(t,f,u),p=cam.position.clone(),d=V3(-Math.sin(yaw),0,-Math.cos(yaw));
- from={t,f,u,...i};cu={t,f,u};if(meu&&meu.t===t&&meu.f===f&&meu.u===u)setTimeout(()=>goalUp('Você chegou ao seu apartamento! Agora é só montar do seu jeito.'),300);else $('goal').hidden=true;disposeG(chl);chl=null;final=i.fin;try{localStorage.final=final}catch{}build();
+ from={t,f,u,...i};cu={t,f,u};if(0)setTimeout(()=>goalUp('Você chegou ao seu apartamento! Agora é só montar do seu jeito.'),300);else $('goal').hidden=true;disposeG(chl);chl=null;final=i.fin;try{localStorage.final=final}catch{}build();
  mode='walk';setView('apto');if(mode!=='walk')setMode('walk');amUp();
  const q=p.applyMatrix4(AMi),dd=d.transformDirection(AMi);cam.position.set(q.x,1.58,q.z);yaw=Math.atan2(-dd.x,-dd.z);pitch=-.05;glide=null;move(0,0);fromUp();dirty=true})}
 function exitUnit(){fadeDo(()=>{const f=from,[a,b]=DOOR[FINALS[f.fin][0]],pw=toWorld((a+b)/2,7.7,0).applyMatrix4(AM),d=V3(-Math.sin(yaw),0,-Math.cos(yaw)).transformDirection(AM);
@@ -1169,7 +1179,7 @@ const AV=(()=>{const g=new T.Group(),k=1.75/32,L=c=>new T.MeshLambertMaterial({c
  return{g,ll,rl,la,ra,ph:0,sw:0,lx:0,lz:0,cp:null,cq:null}})();
 const rc3=new T.Raycaster();let povEye=null;
 const walking=()=>view==='cond'?cw:mode==='walk';
-function povPre(){AV.cp=null;AV.g.visible=false;const w=walking();gameUp(w);$('pov').hidden=!w;if(!w||!tp)return null;
+function povPre(){AV.cp=null;AV.g.visible=false;const w=walking();gameUp(w);gpsPlace();$('pov').hidden=!w;if(!w||!tp)return null;
  const sc=view==='cond'?cs:scene,p=cam.position.clone(),q=cam.quaternion.clone();if(AV.g.parent!==sc)sc.add(AV.g);AV.g.visible=true;
  const fy=p.y-(view==='cond'?1.6:1.58);AV.g.position.set(p.x,fy,p.z);AV.g.rotation.y=yaw;
  const m=Math.hypot(p.x-AV.lx,p.z-AV.lz);AV.lx=p.x;AV.lz=p.z;if(m<1)AV.ph+=m*5.5;AV.sw+=((m>.002&&m<1?1:0)-AV.sw)*.25;
@@ -1209,13 +1219,24 @@ function beaconUp(){if(beacon){beacon.parent&&beacon.parent.remove(beacon)}if(!m
   const a=new T.Mesh(new T.ConeGeometry(.9,1.4,4),new T.MeshBasicMaterial({color:'#f0592b'}));a.rotation.x=Math.PI;a.position.y=4.2;beacon.add(a);beacon.traverse(o=>o.raycast=()=>{})}
  const p=TW[meu.t].g.localToWorld(V3(CX0+.9,0,DD+1.2));beacon.position.set(p.x,0,p.z);cs.add(beacon)}
 function startGame(intro){if(!meu)return;if(intro){goMine();setTimeout(()=>fadeDo(toGate),2800)}else toGate()}
-function toGate(){if(!meu)return;if(view!=='cond')setView('cond');cb=meu.t;if(cut)setCut(null);selUnit(meu.t,meu.f,meu.u);cmode('walk');beaconUp();goalUp();dirty=true}
-function goalUp(msg){const g=$('goal');if(msg){g.textContent=msg;g.hidden=false;clearTimeout(goalT);goalT=setTimeout(()=>{g.hidden=true;goalT=0},5000);return}
- if(!meu||!walking()){if(view!=='apto')g.hidden=true;return}
- if(view==='apto'){return}
+function toGate(){if(!meu)return;if(view!=='cond')setView('cond');cb=meu.t;if(cut)setCut(null);selUnit(meu.t,meu.f,meu.u);cmode('walk');beaconUp();goalUp();if(gpsT){const p=cam.position;yaw=Math.atan2(-(gpsT.x-p.x),-(gpsT.z-p.z));pitch=-.05}dirty=true}
+let gpsT=null,gpsA=null;
+function gpsMesh(){if(gpsA)return gpsA;const sh=new T.Shape();sh.moveTo(0,.62);sh.lineTo(.46,-.34);sh.lineTo(0,-.12);sh.lineTo(-.46,-.34);sh.closePath();
+ const mk=(c,k,o)=>{const m=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));m.scale.setScalar(k);m.position.z=k<1?.01:0;m.renderOrder=20+(k<1?1:0);return m};
+ gpsA=new T.Group();const fl=new T.Group();fl.scale.setScalar(1.6);fl.rotation.x=-Math.PI/2;fl.add(mk('#ffffff',1,.95),mk('#f0592b',.78,1));gpsA.add(fl);gpsA.traverse(o=>o.raycast=()=>{});gpsA.visible=false;return gpsA}
+// Calcula para onde a seta aponta: porta do bloco, elevador ou porta do apartamento
+function goalUp(){gpsT=null;const pe=$('elev');
+ if(!meu||!walking()||view!=='cond'){if(beacon)beacon.visible=view==='cond';return}
  const p=cam.position,t=cf>0?ct:towerAt(p.x,p.z);let inn=false;if(t>=0){lp.set(p.x,0,p.z).applyMatrix4(TW[t].inv);inn=FS.some(([a,b,c,d])=>lp.x>a&&lp.x<c&&lp.z>b&&lp.z<d)}
  if(beacon)beacon.visible=!(inn&&t===meu.t);
- g.hidden=false;g.textContent=!inn||t<0?`Objetivo: chegue ao Bloco ${meu.t+1}. A porta fica embaixo da luz laranja.`:t!==meu.t?`Este é o Bloco ${t+1}. O seu é o Bloco ${meu.t+1}.`:cf!==meu.f?`Pegue o elevador até o ${fname(meu.f)}.`:`Procure a porta ${meu.n} no corredor.`}
+ const L=(tt,x,z)=>TW[tt].g.localToWorld(V3(x,0,z));
+ if(!inn||t<0)gpsT=L(meu.t,CX0+.9,DD+.6);
+ else if(t!==meu.t)gpsT=L(t,CX0+.9,DD+1.6);
+ else if(cf!==meu.f){const lob=lp.x>CX0+.1&&lp.x<CX1-1.45&&lp.z>8.45&&lp.z<12.5;if(!lob)gpsT=L(t,(CX0+CX1-1.35)/2,10.4)}
+ else{const fin=UF[meu.u],x=FINALS[fin][0]==='A'?3.65:7.52,[a,b]=tr(fin,x,7.6,x,7.6);gpsT=L(t,a,b)}}
+function gpsPlace(){const a=gpsMesh();if(a.parent!==cs)cs.add(a);a.visible=false;if(tag)tag.visible=true;if(!gpsT||view!=='cond'||!walking())return;
+ const p=cam.position,dx=gpsT.x-p.x,dz=gpsT.z-p.z,d=Math.hypot(dx,dz);if(d<1.2)return;
+ const fy=p.y-1.6,ux=dx/d,uz=dz/d,R=tp?(wIn?3.4:4.6):2.4;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);a.position.set(p.x+fx*R,fy+(tp?.16:.35),p.z+fz*R);a.rotation.y=Math.atan2(-ux,-uz);a.visible=true;if(tag)tag.visible=false}
 
 // Layouts de partida de apartamentos específicos (Bloco 1 · 406: o layout montado pelo dono)
 const SEED={'0-4-0':()=>(lay.B||defaults('B')).map(i=>({...i,id:newId()}))};
@@ -1230,15 +1251,15 @@ $('expclose').onclick=()=>{$('expd').hidden=true;$('expmsg').textContent=''};
 const isMob=()=>matchMedia('(max-width:680px), (pointer:coarse)').matches;
 let joy=null,joyOk=false;try{joyOk=localStorage.joyok==='1'}catch{}
 function gameUp(w){const on=!!w&&isMob(),b=document.body;if(on!==b.classList.contains('game')){b.classList.toggle('game',on);setTimeout(()=>{size();dirty=true},40)}
- $('joyg').hidden=$('lookg').hidden=!on||joyOk;if(!on&&joy){joy=null;$('joy').hidden=true;keys.f=keys.b=keys.tl=keys.tr=0}}
+ $('joyg').hidden=!on||joyOk;if(!on&&joy){joy=null;$('joy').hidden=true;keys.f=keys.b=keys.tl=keys.tr=0}}
 const JR=56;
-addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||joy||e.target!==cv||!walking())return;const r=cv.getBoundingClientRect();if(e.clientX-r.left>r.width*.5)return;
- e.stopImmediatePropagation();e.preventDefault();joy={id:e.pointerId,x:e.clientX,y:e.clientY};const j=$('joy');j.hidden=false;j.style.left=(e.clientX-r.left)+'px';j.style.top=(e.clientY-r.top)+'px';j.firstChild.style.transform='';glide=null;
- if(!joyOk){joyOk=true;try{localStorage.joyok='1'}catch{}$('joyg').hidden=$('lookg').hidden=true}},{capture:true});
-addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;e.stopImmediatePropagation();let dx=e.clientX-joy.x,dy=e.clientY-joy.y;const l=Math.hypot(dx,dy);if(l>JR){dx*=JR/l;dy*=JR/l}
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||joy||e.target!==cv||!walking())return;const r=cv.getBoundingClientRect();
+ e.stopImmediatePropagation();e.preventDefault();joy={id:e.pointerId,x:e.clientX,y:e.clientY,m:0,t0:performance.now()};const j=$('joy');j.hidden=false;j.style.left=(e.clientX-r.left)+'px';j.style.top=(e.clientY-r.top)+'px';j.firstChild.style.transform='';glide=null;
+ if(!joyOk){joyOk=true;try{localStorage.joyok='1'}catch{}$('joyg').hidden=true}},{capture:true});
+addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;e.stopImmediatePropagation();let dx=e.clientX-joy.x,dy=e.clientY-joy.y;const l=Math.hypot(dx,dy);joy.m=Math.max(joy.m,l);if(l>JR){dx*=JR/l;dy*=JR/l}
  $('joy').firstChild.style.transform=`translate(${dx}px,${dy}px)`;const ax=Math.abs(dx)<8?0:dx/JR,ay=Math.abs(dy)<8?0:dy/JR;
  keys.f=Math.max(0,-ay);keys.b=Math.max(0,ay)*.7;keys.tr=Math.max(0,ax)*.9;keys.tl=Math.max(0,-ax)*.9;dirty=true},{capture:true});
-const joyEnd=e=>{if(!joy||e.pointerId!==joy.id)return;e.stopImmediatePropagation();joy=null;$('joy').hidden=true;keys.f=keys.b=keys.tl=keys.tr=0};
+const joyEnd=e=>{if(!joy||e.pointerId!==joy.id)return;e.stopImmediatePropagation();const tapd=e.type==='pointerup'&&joy.m<10&&performance.now()-joy.t0<350;joy=null;if(tapd)tap(e);$('joy').hidden=true;keys.f=keys.b=keys.tl=keys.tr=0};
 addEventListener('pointerup',joyEnd,{capture:true});addEventListener('pointercancel',joyEnd,{capture:true});
 
 function start(d){
